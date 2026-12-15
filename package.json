@@ -2,7 +2,8 @@
   "name": "elzobir-back",
   "scripts": {
     "start": "node app.js",
-    "dev": "nodemon app.js"
+    "dev": "nodemon app.js",
+    "migrate:legacy-images": "node scripts/migrateLegacyImages.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

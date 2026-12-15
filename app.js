@@ -23,6 +23,7 @@ app.use(cors({
   origin(origin, callback) {
     if (!origin) return callback(null, true);
     if (allowedOrigins.includes(origin)) return callback(null, true);
+    if (/^https:\/\/[^/]+\.vercel\.app$/.test(origin)) return callback(null, true);
     if (/^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+):\d+$/.test(origin)) {
       return callback(null, true);
     }

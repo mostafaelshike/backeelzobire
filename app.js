@@ -36,18 +36,23 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 app.get('/api/health', (req, res) => {
+  const configuredUri = process.env.MONGO_URI || '';
   res.status(200).json({
     status: 'ok',
-    databaseConfigured: Boolean(process.env.MONGO_URI),
+    databaseConfigured: Boolean(configuredUri) && !isLocalMongoUri(configuredUri),
     databaseConnected: mongoose.connection.readyState === 1
   });
 });
 
 let mongoConnection;
 
+function isLocalMongoUri(uri) {
+  return /^mongodb:\/\/(?:localhost|127\.0\.0\.1)(?:[:/]|$)/i.test(uri);
+}
+
 function ensureDatabaseConnection() {
   if (mongoose.connection.readyState === 1) return Promise.resolve();
-  if (!MONGO_URI || MONGO_URI === 'mongodb://localhost:27017/ecommerce-db') {
+  if (!MONGO_URI || isLocalMongoUri(MONGO_URI)) {
     return Promise.reject(new Error('MONGO_URI is not configured'));
   }
   if (!mongoConnection) {

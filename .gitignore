@@ -34,3 +34,5 @@ uploads/*
 /dist
 /build
 /coverage
+.vercel
+.env*

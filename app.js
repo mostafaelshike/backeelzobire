@@ -35,6 +35,28 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+let mongoConnection;
+
+function ensureDatabaseConnection() {
+  if (mongoose.connection.readyState === 1) return Promise.resolve();
+  if (!mongoConnection) {
+    mongoConnection = mongoose.connect(MONGO_URI).catch((error) => {
+      mongoConnection = undefined;
+      throw error;
+    });
+  }
+  return mongoConnection;
+}
+
+app.use(async (req, res, next) => {
+  try {
+    await ensureDatabaseConnection();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.use('/api/categories', categoryRoutes);
 app.use('/api/brands', brandRoutes);
 app.use('/api/products', productRoutes);
@@ -49,12 +71,21 @@ app.get('/', (req, res) => {
 const PORT = process.env.PORT || 5000;
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/ecommerce-db';
 
-mongoose.connect(MONGO_URI)
-  .then(() => {
-    return connectRedis().then(() => {
+app.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  return res.status(500).json({ message: 'Database connection failed', error: error.message });
+});
+
+if (require.main === module) {
+  ensureDatabaseConnection()
+    .then(() => connectRedis())
+    .then(() => {
       app.listen(PORT, '0.0.0.0');
+    })
+    .catch((error) => {
+      console.error('Database connection failed:', error.message);
+      process.exitCode = 1;
     });
-  })
-  .catch((error) => {
-    console.error('Database connection failed:', error.message);
-  });
+}
+
+module.exports = app;

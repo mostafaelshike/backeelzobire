@@ -48,7 +48,7 @@ function ensureDatabaseConnection() {
   return mongoConnection;
 }
 
-app.use(async (req, res, next) => {
+app.use('/api', async (req, res, next) => {
   try {
     await ensureDatabaseConnection();
     next();

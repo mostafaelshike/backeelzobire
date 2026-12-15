@@ -35,12 +35,26 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+app.get('/api/health', (req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    databaseConfigured: Boolean(process.env.MONGO_URI),
+    databaseConnected: mongoose.connection.readyState === 1
+  });
+});
+
 let mongoConnection;
 
 function ensureDatabaseConnection() {
   if (mongoose.connection.readyState === 1) return Promise.resolve();
+  if (!MONGO_URI || MONGO_URI === 'mongodb://localhost:27017/ecommerce-db') {
+    return Promise.reject(new Error('MONGO_URI is not configured'));
+  }
   if (!mongoConnection) {
-    mongoConnection = mongoose.connect(MONGO_URI).catch((error) => {
+    mongoConnection = mongoose.connect(MONGO_URI, {
+      serverSelectionTimeoutMS: 8000,
+      connectTimeoutMS: 8000
+    }).catch((error) => {
       mongoConnection = undefined;
       throw error;
     });

@@ -138,7 +138,7 @@ exports.getUsers = async (req, res) => {
 
     const [users, total] = await Promise.all([
       User.find(filter)
-      .select('_id name email phone role createdAt updatedAt')
+      .select('_id name email phone role addresses createdAt updatedAt')
       .sort({ createdAt: -1, _id: -1 })
       .skip(pagination.skip)
       .limit(pagination.limit + 1),

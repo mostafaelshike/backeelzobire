@@ -6,6 +6,9 @@ const {
   setPaginationHeaders,
   isPaginationRequested
 } = require('../utils/pagination');
+const { increment } = require('../utils/redisCache');
+
+const ADMIN_ORDERS_CACHE_VERSION = 'cache:orders:admin:version';
 
 function buildFeatures(body) {
   const nested = body.features && typeof body.features === 'object' ? body.features : {};
@@ -169,6 +172,7 @@ exports.createProduct = async (req, res) => {
     const populated = await Product.findById(newProduct._id)
       .populate('category', 'name image')
       .populate('brand', 'name image');
+    await increment(ADMIN_ORDERS_CACHE_VERSION);
 
     res.status(201).json(populated);
   } catch (error) {
@@ -243,6 +247,7 @@ exports.updateProduct = async (req, res) => {
       .populate('brand', 'name image');
 
     if (!updatedProduct) return res.status(404).json({ message: 'المنتج غير موجود' });
+    await increment(ADMIN_ORDERS_CACHE_VERSION);
     res.status(200).json(updatedProduct);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -256,6 +261,7 @@ exports.deleteProduct = async (req, res) => {
     }
     const deleted = await Product.findByIdAndDelete(req.params.id);
     if (!deleted) return res.status(404).json({ message: 'المنتج غير موجود' });
+    await increment(ADMIN_ORDERS_CACHE_VERSION);
     res.status(200).json({ message: 'تم حذف المنتج بنجاح' });
   } catch (error) {
     res.status(500).json({ message: error.message });

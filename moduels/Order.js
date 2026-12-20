@@ -20,7 +20,7 @@ const orderSchema = new mongoose.Schema({
   shippingAddress: {
     city: { type: String, required: true },
     street: { type: String, required: true },
-    details: { type: String, required: true },
+    details: { type: String, default: '' },
     phone: { type: String, required: true }
   },
   paymentMethod: { 

@@ -13,6 +13,8 @@ const orderSchema = new mongoose.Schema({
         ref: 'Product', 
         required: true 
       },
+      productTitle: { type: String, default: '' },
+      productImages: [{ type: String, default: [] }],
       quantity: { type: Number, required: true },
       price: { type: Number, required: true }
     }

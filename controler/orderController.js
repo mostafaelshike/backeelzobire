@@ -21,14 +21,26 @@ exports.createOrder = async (req, res) => {
   try {
     const { shippingAddress, paymentMethod } = req.body;
 
-    const cart = await Cart.findOne({ user: req.user.userId });
+    const cart = await Cart.findOne({ user: req.user.userId })
+      .populate('items.product', 'title images price');
     if (!cart || cart.items.length === 0) {
       return res.status(400).json({ message: 'Cart is empty' });
     }
 
+    const orderItems = cart.items.map((item) => {
+      const product = item.product && typeof item.product === 'object' ? item.product : null;
+      return {
+        product: product?._id ?? item.product,
+        productTitle: product?.title || '',
+        productImages: Array.isArray(product?.images) ? product.images : [],
+        quantity: item.quantity,
+        price: item.price
+      };
+    });
+
     const order = await Order.create({
       user: req.user.userId,
-      orderItems: cart.items,
+      orderItems,
       shippingAddress,
       paymentMethod,
       totalOrderPrice: cart.totalPrice
